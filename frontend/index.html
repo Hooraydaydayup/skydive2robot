@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skydive · Robot console</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body data-control-mode="step">
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
+      <rect width="36" height="36" rx="10" fill="#006b68"/>
+      <path d="M18 7v6M8 21v-8h20v8M8 21l5 5M28 21l-5 5" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="m18 19 5 5-5 5-5-5z" fill="#88ebe1"/>
+    </svg>
+    <strong>Skydive</strong><span class="separator"></span><span class="sub" id="controlMode">Robot console</span>
+    <span id="backend">SIM</span>
+  </div>
+  <div class="connection">
+    <span id="stream" data-painted="0" title="Recent preview frame sets displayed per second"></span>
+    <span id="obs">OBS —</span><span class="separator"></span>
+    <strong id="status" role="status">CONNECTING</strong>
+    <button type="button" id="reconnect" hidden>Reconnect</button>
+  </div>
+</header>
+<div class="task"><span>Task</span><h1 id="instruction">Connecting to the robot console…</h1></div>
+<main>
+  <section class="monitor" aria-label="Camera views and measured state">
+    <div class="views">
+      <figure class="head"><img id="head" alt="Head camera"><figcaption>Head</figcaption></figure>
+      <figure><img id="left" alt="Left wrist camera"><figcaption>Left wrist</figcaption></figure>
+      <figure><img id="right" alt="Right wrist camera"><figcaption>Right wrist</figcaption></figure>
+    </div>
+    <div class="telemetry">
+      <div class="readouts" id="states"></div>
+      <div class="log"><b>History</b><span id="history">No commands yet</span></div>
+    </div>
+  </section>
+  <section class="panel left" id="panel-left" aria-label="Left arm"></section>
+  <section class="panel right" id="panel-right" aria-label="Right arm"></section>
+</main>
+<footer>
+  <div class="preview"><span id="previewTitle">Motion</span><strong id="preview">Waiting for observation</strong></div>
+  <div class="actions stepOnly">
+    <button id="execute" disabled>Execute <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg></button>
+    <button id="repeat" aria-label="Repeat" aria-describedby="repeatLabel" disabled>
+      <span>Repeat</span><small id="repeatLabel"></small>
+    </button>
+  </div>
+  <div class="actions holdOnly">
+    <button id="pair" aria-label="Pair directions" aria-pressed="false" disabled>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="16" height="16" rx="4"/><path d="M6 10l3 3 5-6"/></svg>
+      Pair directions
+    </button>
+    <button id="holdTogether" disabled>Hold together</button>
+  </div>
+  <div class="safety">
+    <button id="stop" disabled><i></i>Stop</button>
+    <button id="resume" disabled>Resume</button>
+    <button id="giveUp" disabled>Give up</button>
+  </div>
+</footer>
+<template id="panelContents">
+  <div class="panelTitle">
+    <h2><span class="initial" aria-hidden="true"></span><span class="armName"></span></h2>
+    <button class="clear" aria-label="Clear" disabled>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8m0-8l-8 8"/></svg> Clear
+    </button>
+  </div>
+  <div class="block">
+    <h3>Translation <span class="holdOnly">Hold · World axes</span><b class="stepOnly chosenMM"></b></h3>
+    <div class="steps mm stepOnly" aria-label="Translation step in millimeters"></div>
+    <div class="directions move"></div>
+  </div>
+  <div class="block">
+    <h3>Rotation <span class="tilt" title="Tool axis relative to straight down. CW viewed from the positive world axis."></span><b class="stepOnly chosenDeg"></b></h3>
+    <div class="steps deg stepOnly" aria-label="Rotation step in degrees"></div>
+    <div class="directions rotate"></div>
+  </div>
+  <div class="block">
+    <h3>Gripper <span class="gripHint">Click once</span></h3>
+    <div class="grip">
+      <button data-grip="open"><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M6 3H2v14h4M18 3h4v14h-4M10 7l-3 3 3 3M14 7l3 3-3 3"/></svg>Open</button>
+      <button data-grip="close"><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M9 3H5v14h4M15 3h4v14h-4M9 7l3 3-3 3M15 7l-3 3 3 3"/></svg>Close</button>
+    </div>
+  </div>
+  <div class="selection"><span></span><strong></strong></div>
+</template>
+<dialog id="confirm">
+  <h2>End this episode?</h2>
+  <p>Giving up ends the current episode.</p>
+  <div class="row"><button id="cancel">Cancel</button><button id="end">End episode</button></div>
+</dialog>
+</body>
+</html>

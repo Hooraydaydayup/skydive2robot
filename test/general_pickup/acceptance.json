@@ -1,0 +1,328 @@
+{
+  "date": "2026-12-15",
+  "backend": "mock_and_robodojo",
+  "scope": "first_batch",
+  "unit_tests": {
+    "unique_passed": 57,
+    "failed": 0,
+    "project_python": {
+      "passed": 48,
+      "skipped_xpl": 9
+    },
+    "robodojo_python": {
+      "passed": 12,
+      "overlap": 3
+    },
+    "commands": "control.md"
+  },
+  "wire": {
+    "status": "passed",
+    "idle_seconds": 60,
+    "idle_steps": 0,
+    "idle_extra_frames": 0,
+    "interrupted_after_steps": 1,
+    "tests": [
+      "origin",
+      "session",
+      "routes",
+      "whitelist",
+      "jpeg",
+      "preview",
+      "idle",
+      "duplicate",
+      "stale",
+      "disconnect_during_motion",
+      "no_replay"
+    ]
+  },
+  "browser": {
+    "status": "passed",
+    "suite": "browser_checks.json",
+    "count": 6,
+    "real_run_evidence": {
+      "stop_resume": "results/20261215_181241_bfd2252a1e",
+      "sequence": "results/20261215_181250_2fc680107a",
+      "pickup": "results/20261215_181300_1389ca0d65"
+    },
+    "two_panel_step_checks": 11,
+    "two_panel_hold_checks": 18,
+    "control_checks": "tests/test_controls.cjs"
+  },
+  "scripted_mock_pickup": {
+    "arm": "right",
+    "descent": 22,
+    "close": 6,
+    "lift": 21,
+    "mock_steps": 49,
+    "official_result": null
+  },
+  "mac_skydive": {
+    "run_id": "20261215_181318_3b49606fa1",
+    "live_evidence": "results/20261215_181318_3b49606fa1/summary.json",
+    "sequence_result": "sequence_pass",
+    "correct": 4,
+    "attempts": 4,
+    "mock_steps": 17,
+    "first_command_to_end_s": 9.053,
+    "actual_operator": "skydive",
+    "human_intervention": false,
+    "attestation": "results/20261215_181318_3b49606fa1/attestation.json"
+  },
+  "robodojo": {
+    "status": "step_pickup_success_hold_trial_completed_and_screen_recording_verified",
+    "task": "general_pickup",
+    "seed": 0,
+    "layout_id": 0,
+    "operator": "script",
+    "operator_detail": "Codex used the visible UI, choosing each action from the three RGB views and robot readings in separate runs. No Skydive attribution.",
+    "extra_proprioception": [
+      "measured_gripper_opening"
+    ],
+    "observations": "RGB and measured robot state. No object pose, depth or score used to decide actions.",
+    "right_arm_pickups_before_two_panel_ui": {
+      "step": {
+        "operator": "script",
+        "control_mode": "step",
+        "arm": "right",
+        "official_success": true,
+        "official_score": 100.0,
+        "native_steps": 107,
+        "steps_by_action": {
+          "align": 65,
+          "descend": 15,
+          "close": 6,
+          "lift": 12,
+          "transport": 9
+        },
+        "submitted_motions": 13,
+        "hold_starts": 0,
+        "measured_openings_after_close": [
+          0.3734
+        ],
+        "release_to_final_observation_ms_max": null,
+        "release_count": 0,
+        "extra_proprioception": [
+          "measured_gripper_opening"
+        ],
+        "episode_id": "real_20261215_192240_d26b08e3a3",
+        "evidence": "results/real_20261215_192240_d26b08e3a3/evaluation.json",
+        "execution_rtf": 0.366413,
+        "videos": "test/general_pickup/real_20261215_192240_d26b08e3a3/episode_0000000_cam_head_success.mp4"
+      },
+      "hold": {
+        "operator": "script",
+        "control_mode": "hold",
+        "arm": "right",
+        "official_success": true,
+        "official_score": 100.0,
+        "native_steps": 138,
+        "steps_by_action": {
+          "align": 92,
+          "descend": 18,
+          "close": 6,
+          "lift": 13,
+          "transport": 9
+        },
+        "submitted_motions": 15,
+        "hold_starts": 14,
+        "measured_openings_after_close": [
+          0.31007
+        ],
+        "release_to_final_observation_ms_max": 103.0,
+        "release_count": 13,
+        "extra_proprioception": [
+          "measured_gripper_opening"
+        ],
+        "episode_id": "real_20261215_192707_5d98e5036f",
+        "evidence": "results/real_20261215_192707_5d98e5036f/evaluation.json",
+        "execution_rtf": 0.37049,
+        "videos": "test/general_pickup/real_20261215_192707_5d98e5036f/episode_0000000_cam_head_success.mp4"
+      }
+    },
+    "phase_definitions": "align includes all pre-close planar translations and rotations, descend includes all negative Z actions, lift includes positive Z after close, transport includes horizontal motion while gripping",
+    "control_checks_excluded_from_pickup_comparison": [
+      {
+        "evidence": "results/real_20261215_193208_cea8aff58b/smoke.json",
+        "official_score": 0.0,
+        "reason": "give_up"
+      },
+      {
+        "evidence": "results/real_20261215_193742_004f521f67/dual_smoke.json",
+        "official_score": 0.0,
+        "reason": "give_up"
+      },
+      {
+        "evidence": "results/real_20261215_194106_978c4d0496/dual_smoke.json",
+        "official_score": 0.0,
+        "reason": "give_up"
+      },
+      {
+        "evidence": "results/real_20261215_201817_1590412459/stream_check.json",
+        "operator": "script",
+        "mode": "hold",
+        "test": "tests/real_stream.cjs",
+        "passed": true,
+        "official_score": 0.0,
+        "reason": "give_up",
+        "browser": "local Chrome",
+        "right_pitch_fps": 7.72,
+        "interrupted_fps": 6.32,
+        "execution_rtf": 0.35611
+      },
+      {
+        "evidence": "results/real_20261215_202110_e41cae7f7f/stream_check.json",
+        "operator": "script",
+        "mode": "step",
+        "test": "tests/real_stream.cjs",
+        "passed": true,
+        "official_score": 0.0,
+        "reason": "give_up",
+        "browser": "local Chrome",
+        "right_pitch_fps": 9.11,
+        "interrupted_fps": 8.57,
+        "execution_rtf": 0.362949
+      }
+    ],
+    "excluded_infrastructure_runs": [
+      "real_20261215_1915_a",
+      "real_20261215_1917_b"
+    ],
+    "mac": {
+      "human_check": "real_20261215_194239_59d282073c",
+      "skydive_step": "real_20261215_194828_550373e870",
+      "skydive_hold": "real_20261215_203923_f163b758eb",
+      "preflight_as_skydive": {
+        "launch_operator": "human",
+        "actual_operator": "skydive",
+        "intervention": false,
+        "evidence": "results/real_20261215_194239_59d282073c/diagnostics.json",
+        "attestation": "results/real_20261215_194239_59d282073c/attestation.json",
+        "score": 0.0,
+        "status": "failed"
+      },
+      "adjusted_controls": {
+        "step_default_mm": 5,
+        "hold_chunk_mm": 5,
+        "translation_repeat_max_mm": 10,
+        "travel_mm": [
+          50,
+          100
+        ],
+        "completed_move_warning_mm": 3,
+        "completed_move_warning_deg": 1.5,
+        "retrospective_alert_commands": [
+          7,
+          8,
+          18
+        ],
+        "autonomous_retest": {
+          "launch_operator": "skydive",
+          "human_intervention": null,
+          "available_attribution": "launch_only",
+          "official_score": 100.0,
+          "official_success": true,
+          "native_steps": 163,
+          "evidence": "results/real_20261215_194828_550373e870/evaluation.json",
+          "breakdown": "results/real_20261215_194828_550373e870/pickup.json"
+        }
+      },
+      "screen_recording": {
+        "helper": "scripts/mac_record.sh",
+        "archive": "scripts/mac_capture.py",
+        "tests": [
+          "tests/test_mac_capture.py",
+          "tests/test_mac_record.py"
+        ],
+        "linux_tests_passed": 9,
+        "hardware_scope": "macOS capture, authorization and SSH mocked. Real silent MOVs validated with ffprobe on Ubuntu.",
+        "mac_device_test": "verified_archive",
+        "process_report": "results/<run_id>/mac_recorder.json",
+        "verified_segments": 1,
+        "verified_episode": "real_20261215_203923_f163b758eb",
+        "screen_duration_s": 160.052
+      },
+      "manual_end_before_first_action": [
+        {
+          "episode_id": "real_20261215_202338_9d1a3bb2c9",
+          "reason": "give_up",
+          "native_steps": 0,
+          "official_score": 0.0,
+          "include_in_autonomous_results": false,
+          "evidence": "results/real_20261215_202338_9d1a3bb2c9/evaluation.json"
+        }
+      ],
+      "hold_outcome": {
+        "launch_operator": "skydive",
+        "human_intervention": null,
+        "available_attribution": "launch_only",
+        "official_score": 0.0,
+        "official_success": false,
+        "native_steps": 200,
+        "evidence": "results/real_20261215_203923_f163b758eb/evaluation.json"
+      }
+    },
+    "layout_sha256": "7d8ff4adb75e08ac7c7bdb0f8a0429cd7fedd6c9138a074d9f143c0fb8761ddd"
+  },
+  "mac_mock_pickup": {
+    "run_id": "20261215_190606_d4f26f12a8",
+    "live_evidence": "results/20261215_190606_d4f26f12a8/summary.json",
+    "suggested_prompt": "results/20261215_190606_d4f26f12a8/prompt.txt",
+    "status": "failed",
+    "reason": "step_limit",
+    "actual_operator": "skydive",
+    "human_intervention": false,
+    "attestation": "results/20261215_190606_d4f26f12a8/attestation.json",
+    "commands": 24,
+    "mock_steps": 200,
+    "first_command_to_end_s": 117.656,
+    "closes": [
+      {
+        "command": 6,
+        "mock_step": 30,
+        "delta_from_cube_mm": [
+          0,
+          -50.0,
+          40.0
+        ],
+        "opening": 0.0,
+        "held_by": null
+      },
+      {
+        "command": 11,
+        "mock_step": 76,
+        "delta_from_cube_mm": [
+          0,
+          -50.0,
+          10.0
+        ],
+        "opening": 0.0,
+        "held_by": null
+      },
+      {
+        "command": 16,
+        "mock_step": 138,
+        "delta_from_cube_mm": [
+          0,
+          0.0,
+          10.0
+        ],
+        "opening": 0.0,
+        "held_by": null
+      },
+      {
+        "command": 24,
+        "mock_step": 200,
+        "delta_from_cube_mm": [
+          0.0,
+          -20.0,
+          0.0
+        ],
+        "opening": 0.0,
+        "held_by": null
+      }
+    ],
+    "grasp_acquired": false,
+    "verified_frame_hashes": 75,
+    "official_score": null
+  }
+}

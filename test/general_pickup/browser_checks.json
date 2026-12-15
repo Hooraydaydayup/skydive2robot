@@ -1,0 +1,225 @@
+[
+  {
+    "scenario": "failure",
+    "run_id": "20261215_202255_17a142f40f",
+    "viewports": [
+      {
+        "width": 1280,
+        "height": 800,
+        "overflow": false,
+        "outside": 0,
+        "images": 3,
+        "views": 3
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "overflow": false,
+        "outside": 0,
+        "images": 3,
+        "views": 3
+      },
+      {
+        "width": 1280,
+        "height": 680,
+        "overflow": false,
+        "outside": 0,
+        "images": 3,
+        "views": 3
+      }
+    ],
+    "tests": [
+      "exclusive_controller",
+      "planner_recovery"
+    ],
+    "mock_steps": 0,
+    "reason": null,
+    "status": "passed"
+  },
+  {
+    "scenario": "timeout",
+    "run_id": "20261215_202257_e6c21c28d3",
+    "viewports": [
+      {
+        "width": 1280,
+        "height": 800,
+        "overflow": false,
+        "outside": 0,
+        "images": 3,
+        "views": 3
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "overflow": false,
+        "outside": 0,
+        "images": 3,
+        "views": 3
+      },
+      {
+        "width": 1280,
+        "height": 680,
+        "overflow": false,
+        "outside": 0,
+        "images": 3,
+        "views": 3
+      }
+    ],
+    "tests": [
+      "exclusive_controller",
+      "planner_recovery"
+    ],
+    "mock_steps": 0,
+    "reason": null,
+    "status": "passed"
+  },
+  {
+    "scenario": "pickup",
+    "run_id": "20261215_202259_7718086e4c",
+    "viewports": [
+      {
+        "width": 1280,
+        "height": 800,
+        "overflow": false,
+        "outside": 0,
+        "images": 3,
+        "views": 3
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "overflow": false,
+        "outside": 0,
+        "images": 3,
+        "views": 3
+      },
+      {
+        "width": 1280,
+        "height": 680,
+        "overflow": false,
+        "outside": 0,
+        "images": 3,
+        "views": 3
+      }
+    ],
+    "tests": [
+      "exclusive_controller",
+      "stop_resume_other_arm",
+      "reconnect"
+    ],
+    "mock_steps": 4,
+    "reason": "give_up",
+    "status": "passed"
+  },
+  {
+    "scenario": "pickup",
+    "run_id": "20261215_202302_dc1116f6db",
+    "viewports": [
+      {
+        "width": 1280,
+        "height": 800,
+        "overflow": false,
+        "outside": 0,
+        "images": 3,
+        "views": 3
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "overflow": false,
+        "outside": 0,
+        "images": 3,
+        "views": 3
+      },
+      {
+        "width": 1280,
+        "height": 680,
+        "overflow": false,
+        "outside": 0,
+        "images": 3,
+        "views": 3
+      }
+    ],
+    "tests": [
+      "exclusive_controller",
+      "paired_translation"
+    ],
+    "mock_steps": 4,
+    "reason": "give_up",
+    "status": "passed"
+  },
+  {
+    "scenario": "sequence",
+    "run_id": "20261215_202304_d7ce9ff6f4",
+    "viewports": [
+      {
+        "width": 1280,
+        "height": 800,
+        "overflow": false,
+        "outside": 0,
+        "images": 3,
+        "views": 3
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "overflow": false,
+        "outside": 0,
+        "images": 3,
+        "views": 3
+      },
+      {
+        "width": 1280,
+        "height": 680,
+        "overflow": false,
+        "outside": 0,
+        "images": 3,
+        "views": 3
+      }
+    ],
+    "tests": [
+      "exclusive_controller",
+      "sequence"
+    ],
+    "mock_steps": 17,
+    "reason": "sequence_pass",
+    "status": "passed"
+  },
+  {
+    "scenario": "pickup",
+    "run_id": "20261215_202309_5f3633eceb",
+    "viewports": [
+      {
+        "width": 1280,
+        "height": 800,
+        "overflow": false,
+        "outside": 0,
+        "images": 3,
+        "views": 3
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "overflow": false,
+        "outside": 0,
+        "images": 3,
+        "views": 3
+      },
+      {
+        "width": 1280,
+        "height": 680,
+        "overflow": false,
+        "outside": 0,
+        "images": 3,
+        "views": 3
+      }
+    ],
+    "tests": [
+      "exclusive_controller",
+      "pickup"
+    ],
+    "mock_steps": 49,
+    "reason": "mock_pickup",
+    "status": "passed"
+  }
+]

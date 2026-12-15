@@ -40,9 +40,11 @@ ENDED、控制页断开、回合更换或连接丢失时停止录制。只要助
 
 ## 三个独立回合
 
-1. **人工点动**。等 Ubuntu 显示 READY，在 Mac 打开 [控制台](http://127.0.0.1:18000/)，只保留一个控制页。确认显示 RoboDojo、Manual、READY 和 OBS 001。手动在任一侧选 10 mm、Y +，点击 Execute，等新画面和 READY。点 Give up 再确认 End episode，结束这次连接检查。这个回合单独存档，不计入两次自主抓取。
-2. **固定步长**。等下一轮 READY 后刷新同一网址，确认没有 Manual 字样，显示 Step 和 OBS 001。启动全新 Skydive 会话，只交给它 [操作提示词](SKYDIVE_PROMPT.txt)。每侧默认 5 mm，Travel 临时启用 50 和 100 mm。面板显示夹爪偏离竖直向下的角度与上一次动作的实测位移。只选一个面板就动一臂，两侧各选一个再点一次 Execute 就同步执行。Clear 清除本侧选择。
-3. **长按**。上一轮显示 ENDED 时先停止 Skydive。待新的 READY 后再次刷新，确认显示 Hold 和 OBS 001。用新会话、同一提示词独立执行任务。单臂按住相应面板的方向，双臂使用 Pair directions，各选方向后按住 Hold together。松手两侧都停。退出配对后 Open 和 Close 直接单击。
+1. **人工点动**。等 Ubuntu 显示 READY，在 Mac 打开[控制台](http://127.0.0.1:18000/)，只保留一个控制页。确认显示 RoboDojo、Manual、READY 和 OBS 001。手动在任一侧选 10 mm，单击 Y + 就会移动。等新画面和 READY。点 Give up 再确认 End episode，结束这次连接检查。这个回合单独存档，不计入两次自主抓取。
+2. **单击移动 Step**。等下一轮 READY 后刷新同一网址，确认没有 Manual 字样，显示 Step 和 OBS 001。启动全新 Skydive 会话，只复制[单击移动提示词](SKYDIVE_PROMPT_STEP.txt)。每侧默认 5 mm，选好步长后单击方向就执行一步。Open 和 Close 也直接单击。双臂操作时点 Pair actions，两侧各选一个动作再点 Execute。Clear 清除本侧选择，再次点 Pair actions 返回单臂操作。
+3. **长按移动 Hold**。上一轮显示 ENDED 时先停止 Skydive。待新的 READY 后再次刷新，确认显示 Hold 和 OBS 001。另开会话，只复制[长按移动提示词](SKYDIVE_PROMPT_HOLD.txt)。单臂按住相应面板的方向，双臂使用 Pair directions，各选方向后按住 Hold together。松手两侧都停。退出配对后 Open 和 Close 直接单击。
+
+Ubuntu 启动 Skydive 抓取回合后会打印所选提示词的路径。可直接复制当轮 `results/<run_id>/prompt.txt` 的完整内容。每轮只使用一种控制方式和对应的一份提示词。
 
 每次切换都重新启动仿真，旧页面不会自行控制下一轮。两轮间会有约一分钟的服务空档。若看不到 Ubuntu 终端，可稍候刷新同一网址，直到新一轮页面可用。无需重建隧道。若初次使用，按 Mac 客户端提示在隐私与安全性中启用屏幕录制和辅助功能权限。开始自主回合前收起其他应用，不显示终端、分数、示例轨迹或上一轮记录。不要代点、纠正或提供抓取策略。
 

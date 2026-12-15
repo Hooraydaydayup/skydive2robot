@@ -6,7 +6,7 @@ import math
 import time
 from pathlib import Path
 
-from .session import HOLD_MM, HOLD_DEGREES, Session, now, save
+from .session import Session, now, save
 from .protocol import public_state
 from mock.scenarios import Progress
 
@@ -61,12 +61,7 @@ class LiveSession(Session):
                     "units": {"xyz":"mm","rotation":"deg"}}
         for mock_only in ("max_steps", "step_ms"):
             metadata.pop(mock_only, None)
-        if self.mode == "hold":
-            metadata.update(hold_chunk_mm=HOLD_MM, hold_chunk_degrees=HOLD_DEGREES, hold_timeout_ms=500)
-        if self.args.operator == "skydive":
-            (self.folder / "prompt.txt").write_bytes((Path(__file__).resolve().parents[1] / "SKYDIVE_PROMPT.txt").read_bytes())
-        with (self.folder / "manifest.json").open("x") as f:
-            json.dump(metadata, f, indent=2)
+        self.write_manifest(metadata)
         self.event("initialized")
         self.transition("READY")
 

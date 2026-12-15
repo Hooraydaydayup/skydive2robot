@@ -29,13 +29,15 @@ async function run() {
     const ready = async () => {await state("READY");console.log(await obs(),await page.locator("#preview").innerText());};
     await page.goto(url);
     await ready();
-    if(hold) await key("Pair directions").click();
-    else {
+    const pair = key(hold ? "Pair directions" : "Pair actions");
+    await pair.click();
+    if (!hold) {
       await key("20 mm","left").click();
       await key("10 mm","right").click();
     }
     await key("X minus","left").click();
     await key("Y plus","right").click();
+    assert.equal(read("summary").native_steps,0);
     if (hold) {
       await key("Hold together").hover();
       await page.mouse.down();
@@ -45,11 +47,11 @@ async function run() {
     const first=rows();
     console.log(first.map(r=>[r.simultaneous_steps,r.native_steps,r.note]));
     assert(first.every(r=>r.command.action==="dual"));
+    if (!hold) assert.equal(first.length,1);
     assert(first.some(r=>r.simultaneous_steps>0));
     const last=first.at(-1), initial=first[0].before;
     assert(last.after.left.xyz[0]<initial.left.xyz[0]-3 && last.after.right.xyz[1]>initial.right.xyz[1]+3);
-    if(hold && await key("Pair directions").getAttribute("aria-pressed")!=="true")
-      await key("Pair directions").click();
+    assert.equal(await pair.getAttribute("aria-pressed"),"true");
     if (!hold) {
       await key("90 degrees","left").click();
       await key("90 degrees","right").click();
@@ -70,8 +72,10 @@ async function run() {
     assert.equal(paused,resumed);
     assert(paused>last.step_end);
     const stopped=rows().at(-1).after;
+    assert.equal(await pair.getAttribute("aria-pressed"),"false");
+    const beforeGrip = await obs();
     await key("Close","left").click();
-    if(!hold) await key("Execute").click();
+    await page.locator("#obs").filter({hasNotText:beforeGrip}).waitFor();
     await ready();
     const check=rows().at(-1);
     assert.equal(check.command.arm,"left");

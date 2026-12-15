@@ -36,9 +36,9 @@ async function check() {
       for (const name of labels) await panel.getByRole("button", {name, exact:true}).click();
     };
     const act = async (side, labels, terminal=false) => {
+      assert.equal(await key("Pair actions").getAttribute("aria-pressed"),"false");
       const before = await page.locator("#obs").textContent();
       await select(side, labels);
-      await click("Execute");
       await page.waitForFunction(old => document.querySelector("#obs").textContent !== old, before);
       await wait(terminal ? "ENDED" : "READY");
     };
@@ -51,7 +51,8 @@ async function check() {
     await page.goto(url);
     await wait("READY");
     for (const side of ["left", "right"]) assert.ok(await page.locator("#panel-" + side).isVisible());
-    assert.equal(await key("Execute").isDisabled(), true);
+    assert.equal(await key("Pair actions").getAttribute("aria-pressed"),"false");
+    assert.equal(await page.locator("#execute").isVisible(),false);
     for (const [width,height] of [[1280,800],[1440,900],[1280,680]]) {
       await page.setViewportSize({width,height});
       const layout = await page.evaluate(() => ({
@@ -85,8 +86,16 @@ async function check() {
       assert.equal(summary().reason,"sequence_pass");
       report.tests.push("sequence");
     } else if (initial.scenario === "pickup" && process.argv.includes("--dual")) {
+      const before = await page.locator("#obs").textContent();
+      await click("Pair actions");
       await select("left", ["20 mm","X minus"]);
-      await act("right", ["10 mm","Y plus"]);
+      assert.ok(await key("Execute").isDisabled());
+      await select("right", ["10 mm","Y plus"]);
+      assert.equal(summary().attempts,0);
+      await click("Execute");
+      await page.waitForFunction(old => document.querySelector("#obs").textContent !== old, before);
+      await wait("READY");
+      assert.equal(await key("Pair actions").getAttribute("aria-pressed"),"true");
       await checkReset("left");
       assert.equal(summary().attempts,1);
       assert.equal(summary().mock_steps,4);
@@ -97,7 +106,6 @@ async function check() {
       report.tests.push("paired_translation");
     } else if (initial.scenario === "pickup" && process.argv.includes("--interrupt")) {
       await select("right", ["Travel","100 mm","Z minus"]);
-      await click("Execute");
       await wait("EXECUTING");
       await page.waitForTimeout(230);
       await click("Stop"); await wait("PAUSED");
@@ -105,7 +113,7 @@ async function check() {
       assert.ok(summary().mock_steps > 0 && summary().mock_steps < 20);
       await click("Resume"); await wait("READY");
       await checkReset("right");
-      assert.ok(await key("Execute").isDisabled());
+      assert.equal(await page.locator("#execute").isVisible(),false);
       await act("left", ["10 mm","X plus"]);
       assert.equal(await page.locator("#rightState code:not(.quat)").textContent(),right);
       assert.match(await page.locator("#leftState code:not(.quat)").textContent(), /X -135/);

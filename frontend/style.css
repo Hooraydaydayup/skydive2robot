@@ -96,7 +96,7 @@ h2 { gap:8px; font-size:clamp(16px,1.35vw,21px); letter-spacing:-.35px; color:va
 .clear svg { width:14px }
 .clear:enabled:hover { background:white }
 .clear:disabled { background:transparent; color:var(--muted); opacity:.66 }
-[data-control-mode=hold][data-pairing=false] .clear { visibility:hidden }
+[data-pairing=false] .clear { visibility:hidden }
 .block { display:flex; flex-direction:column; justify-content:center; flex:1 0 auto; gap:var(--group-gap); margin:0 clamp(10px,1vw,19px) }
 .block + .block { border-top:1px solid var(--line) }
 h3 { font-size:15px; line-height:1.2; gap:8px; letter-spacing:-.2px }
@@ -120,7 +120,7 @@ h3 b { margin-left:auto; color:var(--accent); font:600 13px var(--mono); letter-
 [data-control-mode=hold] .directions button { height:calc(var(--button-h) + 1.45vh) }
 [data-control-mode=hold] .directions button, #holdTogether { touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
 .directions button > * { pointer-events:none }
-[data-control-mode=hold][data-pairing=false] .directions button[aria-pressed=true] { background:var(--accent); color:white }
+[data-pairing=false] .directions button[aria-pressed=true] { background:var(--accent); color:white }
 
 footer { flex:0 0 clamp(60px,9.1vh,95px); display:grid; grid-template-columns:minmax(0,1fr) minmax(344px,33vw) minmax(308px,27vw); gap:var(--gap); align-items:center; border-top:1px solid var(--line) }
 .preview { display:flex; flex-direction:column; gap:4px; min-width:0 }
@@ -129,6 +129,8 @@ footer { flex:0 0 clamp(60px,9.1vh,95px); display:grid; grid-template-columns:mi
 #preview.warn { color:#ae342a }
 .actions, .safety, .row { gap:8px }
 .actions button, .safety button { flex:1; height:clamp(44px,6.2vh,66px); font-size:clamp(15px,1.17vw,18px) }
+[data-control-mode=step][data-pairing=true] .actions button { font-size:clamp(13px,1vw,16px); gap:4px }
+[data-control-mode=step][data-pairing=true] #pair { flex:1.2 }
 .safety { padding-left:var(--gap); border-left:1px solid var(--line) }
 #execute:enabled, #holdTogether:enabled, #resume:enabled { color:white; background:var(--accent); border-color:var(--accent) }
 #execute:enabled:hover, #holdTogether:enabled:hover { background:#00524f }

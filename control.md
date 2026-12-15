@@ -9,7 +9,7 @@ cd /home/ubuntu/project/skydive2robot
 bash scripts/robodojo.sh --mac-pair
 ```
 
-上面一条命令依次运行一次人工点动检查、一次全新 Skydive 固定步长、一次全新 Skydive 长按。每个回合单独启动、保存和清理。前一轮出现 ENDED 后停止当前操作者，等终端下一条 READY 再刷新网页。初始化通常需要几十秒。中途出现基础设施错误会停止序列。
+上面一条命令依次运行人工点动检查、Skydive 单击移动、Skydive 长按移动。每个回合单独启动、保存和清理。前一轮出现 ENDED 后停止当前操作者，等终端下一条 READY 再刷新网页。初始化通常需要几十秒。中途出现基础设施错误会停止序列。
 
 Mac 已安装录屏助手且没有其他隧道时，在 Mac 终端用 `/bin/bash ~/skydive-record.sh ubuntu@192.168.1.100 --tunnel` 同时建立默认转发和录屏连接。若已有隧道，省略 `--tunnel`。控制页连接后确认 Mac 出现 REC 和系统录制图标，再让操作者开始。默认匹配 Ubuntu 8000 和 Mac 18000 端口。保持助手运行即可覆盖连续回合。
 
@@ -20,6 +20,13 @@ bash scripts/robodojo.sh --operator human --control-mode step
 bash scripts/robodojo.sh --operator skydive --control-mode step
 bash scripts/robodojo.sh --operator skydive --control-mode hold
 ```
+
+| 模式 | 单臂控制 | 双臂同步 | Skydive 提示词 |
+|---|---|---|---|
+| `step` 单击移动 | 选择步长后单击方向，立即执行一步 | 点 Pair actions，每臂选一项再点 Execute | [单击版](SKYDIVE_PROMPT_STEP.txt) |
+| `hold` 长按移动 | 按住移动或旋转，松手停止 | 点 Pair directions，每臂选方向，按住 Hold together | [长按版](SKYDIVE_PROMPT_HOLD.txt) |
+
+默认单臂时，两种模式的 Open 和 Close 都只需单击。每次 Skydive 抓取回合按启动模式自动复制相应提示词到 `results/<run_id>/prompt.txt`，来源和摘要保存在 `manifest.json` 的 `prompt_source` 和 `prompt_sha256`。在 Mac 上复制对应文本到新的 Skydive 会话。
 
 可用 `--port 8000`、`--no-progress-limit 16`、`--display-fps 30`、`--startup-timeout 600`、`--end-grace 12` 调整端口、无进展阈值、浏览器提交帧上限、启动超时与回合结束后保留页面的秒数。物理步长与控制频率沿用官方配置。30 FPS 仅为上限。
 

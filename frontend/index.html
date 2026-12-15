@@ -44,18 +44,16 @@
 </main>
 <footer>
   <div class="preview"><span id="previewTitle">Motion</span><strong id="preview">Waiting for observation</strong></div>
-  <div class="actions stepOnly">
-    <button id="execute" disabled>Execute <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg></button>
-    <button id="repeat" aria-label="Repeat" aria-describedby="repeatLabel" disabled>
+  <div class="actions">
+    <button id="pair" aria-pressed="false" disabled>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="16" height="16" rx="4"/><path d="M6 10l3 3 5-6"/></svg>
+      <span id="pairLabel">Pair actions</span>
+    </button>
+    <button id="execute" class="stepOnly" hidden disabled>Execute <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg></button>
+    <button id="repeat" class="stepOnly" aria-label="Repeat" aria-describedby="repeatLabel" disabled>
       <span>Repeat</span><small id="repeatLabel"></small>
     </button>
-  </div>
-  <div class="actions holdOnly">
-    <button id="pair" aria-label="Pair directions" aria-pressed="false" disabled>
-      <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="16" height="16" rx="4"/><path d="M6 10l3 3 5-6"/></svg>
-      Pair directions
-    </button>
-    <button id="holdTogether" disabled>Hold together</button>
+    <button id="holdTogether" class="holdOnly" disabled>Hold together</button>
   </div>
   <div class="safety">
     <button id="stop" disabled><i></i>Stop</button>

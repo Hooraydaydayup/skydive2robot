@@ -148,6 +148,8 @@ def run(args, lock, reservation):
                       "--no-progress-limit", str(args.no_progress_limit)], folder / "server.log")
         wait_for(ready, deadline - time.monotonic(), "网页启动超时")
         print(f"READY  http://{HOST}:{args.port}/  {args.operator}  Ctrl-C 停止")
+        if args.operator == "skydive":
+            print(f"Skydive 提示词  {args.control_mode}  {folder / 'prompt.txt'}")
         while not exited(sim):
             if stopping:
                 raise InterruptedError("收到停止信号")

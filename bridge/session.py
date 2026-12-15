@@ -19,6 +19,7 @@ from mock.scenarios import INSTRUCTIONS, Progress, SEQUENCE, sequence_match
 
 HOLD_MM = 5
 HOLD_DEGREES = 5
+PICKUP_PROMPTS = {"step": "SKYDIVE_PROMPT_STEP.txt", "hold": "SKYDIVE_PROMPT_HOLD.txt"}
 
 
 def increment(direction):
@@ -101,6 +102,19 @@ class Session:
         self.hold_deadline = 0.
         self.hold_origin = None
 
+    def write_manifest(self, metadata):
+        metadata["control_mode"] = self.mode
+        if self.mode == "hold":
+            metadata.update(hold_chunk_mm=HOLD_MM, hold_chunk_degrees=HOLD_DEGREES, hold_timeout_ms=500)
+        if self.args.operator == "skydive" and (self.args.backend == "robodojo" or self.args.scenario == "pickup"):
+            source = Path(__file__).resolve().parents[1] / PICKUP_PROMPTS[self.mode]
+            prompt = source.read_bytes()
+            metadata.update(prompt_source=source.name, prompt_sha256=hashlib.sha256(prompt).hexdigest())
+            with (self.folder / "prompt.txt").open("xb") as file:
+                file.write(prompt)
+        with (self.folder / "manifest.json").open("x") as file:
+            json.dump(metadata, file, indent=2)
+
     async def initialize(self):
         metadata = {**vars(self.args), "created_utc": now(), "simulation": "MOCK",
                     "extra_proprioception": ["measured_gripper_opening"],
@@ -109,10 +123,7 @@ class Session:
                     "units": {"xyz": "mm", "rotation": "deg"},
                     "instruction": INSTRUCTIONS[self.args.scenario],
                     "operator_source": "declared_at_launch"}
-        if self.mode == "hold":
-            metadata.update(hold_chunk_mm=HOLD_MM, hold_chunk_degrees=HOLD_DEGREES, hold_timeout_ms=500)
-        with (self.folder / "manifest.json").open("x") as file:
-            json.dump(metadata, file, indent=2)
+        self.write_manifest(metadata)
         self.event("initialized")
         await self.capture()
         self.transition("READY")

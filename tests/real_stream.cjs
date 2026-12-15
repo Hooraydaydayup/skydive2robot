@@ -121,7 +121,7 @@ async function run() {
             Number(before.painted));
           await key("Stop").click();
         } else {
-          for (const b of [key("X plus","left"),key("Execute"),key("Repeat")]) {
+          for (const b of [key("X plus","left"),key("Pair actions"),key("Repeat")]) {
             assert(await b.isDisabled());
             // A normal locator.click waits until READY, then issues a new action.
             const rect=await b.boundingBox();
@@ -147,9 +147,7 @@ async function run() {
     }
 
     if (!hold) await key("90 degrees","right").click();
-    const pitch=key("Pitch minus","right");
-    if (!hold) await pitch.click();
-    const first=await motion("right_pitch",hold?pitch:key("Execute"),2000,false);
+    const first=await motion("right_pitch",key("Pitch minus","right"),2000,false);
     assert(first.every(({command:c})=>c.arm==="right" && c.axis==="pitch" && c.delta_deg===(hold?-5:-90)));
     const q=first[0].before.right.quat, p=first.at(-1).after.right.quat;
     const cosine=Math.abs(q.reduce((s,x,i)=>s+x*p[i],0))/(Math.hypot(...q)*Math.hypot(...p));
@@ -161,9 +159,8 @@ async function run() {
       await key("X plus","right").click();
     } else {
       await key("90 degrees","left").click();
-      await key("Pitch minus","left").click();
     }
-    const second=await motion("interrupted",key(hold?"Hold together":"Execute"),1600,true);
+    const second=await motion("interrupted",hold?key("Hold together"):key("Pitch minus","left"),1600,true);
     const paused=report.steps_paused=read("summary").native_steps;
     await key("Resume").click();
     await state("READY");

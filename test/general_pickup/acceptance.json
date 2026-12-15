@@ -3,10 +3,10 @@
   "backend": "mock_and_robodojo",
   "scope": "first_batch",
   "unit_tests": {
-    "unique_passed": 57,
+    "unique_passed": 60,
     "failed": 0,
     "project_python": {
-      "passed": 48,
+      "passed": 51,
       "skipped_xpl": 9
     },
     "robodojo_python": {
@@ -44,7 +44,7 @@
       "sequence": "results/20261215_181250_2fc680107a",
       "pickup": "results/20261215_181300_1389ca0d65"
     },
-    "two_panel_step_checks": 11,
+    "two_panel_step_checks": 13,
     "two_panel_hold_checks": 18,
     "control_checks": "tests/test_controls.cjs"
   },
@@ -181,6 +181,40 @@
         "right_pitch_fps": 9.11,
         "interrupted_fps": 8.57,
         "execution_rtf": 0.362949
+      },
+      {
+        "evidence": "results/real_20261215_210118_394db67805/stream_check.json",
+        "operator": "script",
+        "mode": "step",
+        "test": "tests/real_stream.cjs",
+        "passed": true,
+        "official_score": 0.0,
+        "reason": "give_up",
+        "browser": "local Chrome",
+        "right_pitch_fps": 9.06,
+        "interrupted_fps": 9,
+        "single_gesture_commands": 1,
+        "single_gesture_native_steps": 31,
+        "steps_paused": 36,
+        "steps_after_resume": 36,
+        "execution_rtf": 0.359973
+      },
+      {
+        "evidence": "results/real_20261215_210236_8ad2c5e06a/stream_check.json",
+        "operator": "script",
+        "mode": "hold",
+        "test": "tests/real_stream.cjs",
+        "passed": true,
+        "official_score": 0.0,
+        "reason": "give_up",
+        "browser": "local Chrome",
+        "right_pitch_fps": 7.85,
+        "interrupted_fps": 6.92,
+        "single_gesture_commands": 8,
+        "single_gesture_native_steps": 16,
+        "steps_paused": 27,
+        "steps_after_resume": 27,
+        "execution_rtf": 0.368098
       }
     ],
     "excluded_infrastructure_runs": [

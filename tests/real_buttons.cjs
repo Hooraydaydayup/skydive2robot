@@ -49,7 +49,8 @@ async function run() {
             const [side, axis, step] = parts;
             assert.ok(['left','right'].includes(side));
             if (config.control_mode === 'step') {
-              assert.ok(await button('Execute').isDisabled(), 'Unexpected pending motion');
+              assert.equal(await button('Pair actions').getAttribute('aria-pressed'),'false',
+                           'Single-click input requires solo controls');
             }
             if (['open','close'].includes(axis)) await press(axis==='open'?'Open':'Close', side);
             else {
@@ -73,10 +74,6 @@ async function run() {
                 await press(magnitude + (rot?' degrees':' mm'), side);
                 await press(direction, side);
               }
-            }
-            if (config.control_mode !== 'hold') {
-              console.log('Submitting',await page.locator('#preview').innerText());
-              await press('Execute');
             }
           }
           if (config.control_mode !== 'hold') await page.locator('#obs').filter({hasNotText:previous}).waitFor({timeout:150000});

@@ -30,7 +30,6 @@ async function run() {
       const last = await obs();
       if (size) await click(size, side);
       await click(direction, side);
-      await click("Execute");
       await page.locator("#obs").filter({hasNotText:last}).waitFor({timeout:15000});
       await state("READY");
       console.log(direction,await obs(),await page.locator("#preview").innerText());
@@ -41,7 +40,6 @@ async function run() {
     assert.equal(read("summary").native_steps,0);
     await click("90 degrees", "right");
     await click("Pitch minus", "right");
-    await click("Execute");
     await state("EXECUTING");
     await wait(450);
     await click("Stop");

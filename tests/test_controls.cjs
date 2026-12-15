@@ -111,9 +111,10 @@ async function exercise(browser, work, mode) {
         assert.ok(await key(name, side).isVisible());
       }
     }
-    for (const name of ["Execute","Repeat"]) {
+    for (const name of ["Pair actions","Repeat"]) {
       assert.equal(await key(name).isVisible(), mode === "step", name);
     }
+    assert.equal(await page.locator("#execute").isVisible(),false);
     assert.equal(await key("Pair directions").isVisible(), mode === "hold");
     for (const [width,height] of [[1440,900],[1280,680],[1280,800]]) {
       await page.setViewportSize({width,height});
@@ -129,20 +130,28 @@ async function exercise(browser, work, mode) {
     if (mode === "step") {
       assert.ok(await key("Repeat").isDisabled());
       await click("10 mm", "right");
-      await click("X minus", "right");
       assert.equal(summary().attempts, 0);
       assert.ok(await key("Repeat").isDisabled());
-      await command("Execute");
+      const initial = await obs.innerText();
+      await key("X minus","right").hover();
+      await page.mouse.down();
+      await wait(600);
+      assert.equal(sent.length, 0, "Step must not turn a held pointer into continuous motion");
+      await page.mouse.up();
+      await obs.filter({hasNotText:initial}).waitFor();
+      await state("READY");
+      await stable();
+      assert.equal(sent.length,1);
+      assert.equal(sent[0].action,"move_relative");
+      assert.equal(commands().length,1);
+      assert.match(await page.locator("#rightState").innerText(), /X 135\b/);
       await command("Repeat");
       assert.match(await page.locator("#rightState").innerText(), /X 125\b/);
       await click("5 degrees", "left");
       assert.ok(await key("Repeat").isDisabled());
-      await click("Yaw plus", "left");
-      await command("Execute");
+      await command("Yaw plus", "left");
       await command("Repeat");
-      await click("Close", "left");
-      assert.ok(await key("Repeat").isDisabled());
-      await command("Execute");
+      await command("Close", "left");
       assert.ok(await key("Repeat").isDisabled());
       assert.ok(await hint.isVisible());
       assert.match(await hint.innerText(), /Check grip/i);
@@ -151,20 +160,30 @@ async function exercise(browser, work, mode) {
           ["right","x",-10], ["right","x",-10],
           ["left","yaw",5], ["left","yaw",5], ["left","gripper","close"]
         ]);
-      tests.push("default_step_5mm_5deg", "execute_repeat_translation_rotation", "repeat_cleared_on_change_grip");
+      tests.push("default_step_5mm_5deg", "press_and_release_only_one_step", "single_click_translation_rotation_grip", "repeat_cleared_on_change_grip");
 
+      await click("Pair actions");
       await click("10 mm", "left");
       await click("X minus", "left");
+      assert.ok(await key("Execute").isDisabled());
       await click("X plus", "right");
+      assert.ok(await key("Execute").isEnabled());
       await click("Clear", "left");
-      assert.ok(await key("Execute").isEnabled(), "Other arm's pending action was cleared");
-      await command("Execute");
+      assert.ok(await key("Execute").isDisabled());
+      assert.equal(await key("X plus","right").getAttribute("aria-pressed"),"true");
+      await click("Pair actions");
+      assert.equal(commands().length,5);
+      assert.ok(await page.locator("#execute").isHidden());
+      assert.equal(await key("X plus","right").getAttribute("aria-pressed"),"false");
+      await command("X plus", "right");
       assert.equal(commands().at(-1).command.arm, "right");
       assert.match(await page.locator("#leftState").innerText(), /X -145\b/);
       assert.match(await page.locator("#rightState").innerText(), /X 135\b/);
-      tests.push("per_panel_clear");
+      tests.push("per_panel_clear","leave_pair_discards_selection");
 
       const start = commands().length;
+      await click("Pair actions");
+      assert.ok(await key("Repeat").isDisabled());
       await click("X minus", "left");
       await click("X plus", "right");
       assert.equal(commands().length, start);
@@ -217,30 +236,27 @@ async function exercise(browser, work, mode) {
       assert.equal(partial.after.right.xyz[2], 130 + 5 * partial.mock_steps);
       await click("Resume");
       await state("READY");
-      assert.ok(await key("Execute").isDisabled());
+      assert.ok(await page.locator("#execute").isHidden());
+      assert.equal(await key("Pair actions").getAttribute("aria-pressed"),"false");
       for (const side of ["left", "right"]) await checkDefault(side);
       await stable();
       tests.push("paired_step_stop_resume");
 
       await click("Travel", "right");
       await click("50 mm", "right");
-      await click("Y plus", "right");
-      await command("Execute");
+      await command("Y plus", "right");
       assert.equal(commands().at(-1).command.delta_mm, 50);
       await checkDefault("right");
-      await click("Y minus", "right");
-      await command("Execute");
+      await command("Y minus", "right");
       assert.equal(commands().at(-1).command.delta_mm, -5);
       await click("20 mm", "right");
-      await click("Y minus", "right");
-      await command("Execute");
+      await command("Y minus", "right");
       assert.equal(commands().at(-1).command.delta_mm, -20);
       await checkDefault("right");
       tests.push("travel_per_arm_reset_and_no_large_repeat");
 
       await click("90 degrees", "right");
-      await click("Pitch minus", "right");
-      await command("Execute");
+      await command("Pitch minus", "right");
       assert.match(await tilt.innerText(), /\b90°/);
       tests.push("tilt_readout", "closed_grip_hint");
     } else {

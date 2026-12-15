@@ -3,7 +3,7 @@
 Ubuntu 运行 RoboDojo 的 `general_pickup`，Mac 上的 Skydive 透过 SSH 转发操作网页。支持真实物理仿真与独立 MOCK 测试。没有连接实体机器人，也不需要模型 API。项目路径为 `/home/ubuntu/project/skydive2robot`。
 
 - [启动、停止和回归命令](control.md)
-- [Mac 联调](MAC_QUICKSTART.md) 和 [Skydive 提示词](SKYDIVE_PROMPT.txt)
+- [Mac 联调](MAC_QUICKSTART.md) · [单击移动提示词](SKYDIVE_PROMPT_STEP.txt) · [长按移动提示词](SKYDIVE_PROMPT_HOLD.txt)
 - [演示视频](demo/) · [Mac 录屏脚本](scripts/mac_record.sh) · [Ubuntu 录像接收与校验](scripts/mac_capture.py)
 - [验收记录与证据索引](test/general_pickup/acceptance.json)
 
@@ -28,9 +28,19 @@ bash scripts/start.sh --operator human --scenario pickup --control-mode hold
 
 首个场景使用 seed 0、layout 0、单环境单回合、非批处理、关节接口。网页数据仅含任务、三路 RGB、机器人自身状态、会话控制与操作历史。实测手指关节开度是额外本体观测，已在配置和记录中标明。数值为按手指关节行程归一化的开度，夹持时可能大于 0。官方分数、步数、目标真值与标定不发到页面。
 
-## 控制
+## 两种控制模式与 Skydive 提示词
 
-左右面板各管一只手臂，支持独立或同步操作。Step 选择两侧动作后一次 Execute 提交，Hold 用 Pair directions 配置不同方向后按住 Hold together。单臂长按直接在本侧按方向，松手随即发出停止信号。两臂一起动时，先在同一状态规划两条独立路径，逐步合并为一次官方 `take_action`。短路径结束后保持其最后目标。任一侧规划失败或间距检查失败，整条配对指令都不走。
+| 控制模式 | Ubuntu 启动命令 | 给 Skydive 的提示词 |
+|---|---|---|
+| 1. 单击移动 Step | `bash scripts/robodojo.sh --operator skydive --control-mode step` | [复制单击版](SKYDIVE_PROMPT_STEP.txt) |
+| 2. 长按移动 Hold | `bash scripts/robodojo.sh --operator skydive --control-mode hold` | [复制长按版](SKYDIVE_PROMPT_HOLD.txt) |
+
+每轮选一个模式。确认网页顶部的 Step 或 Hold 后，把对应文件全文交给 Skydive。启动时，程序把本轮提示词保存为 `results/<run_id>/prompt.txt`，同时在 `manifest.json` 中记录文件名和 SHA-256。两种模式都在单臂操作时单击 Open 或 Close 开合夹爪。
+
+1. **单击移动**。在左臂或右臂面板选距离或角度。每单击一次方向按钮就执行一次固定增量，按住不会连续移动。要让两臂同时动，先点 Pair actions，左右各选一个动作，核对后点 Execute。Clear 清除本侧选择。再次点 Pair actions 退出配对。
+2. **长按移动**。按住对应面板的方向按钮持续移动或旋转，松手停止。双臂同步时点 Pair directions，各选一个方向后按住 Hold together，松手两臂都停。退出配对后可单击夹爪按钮。
+
+两臂一起动时，先在同一状态规划两条独立路径，逐步合并为一次官方 `take_action`。短路径结束后保持其最后目标。任一侧规划失败或间距检查失败，整条配对指令都不走。
 
 双臂路径用 X5 各连杆的包围盒检查世界 X 中线，考虑腕部相机和手指行程。以单关节间隔最多 0.005 rad 采样，要求两侧几何各距中线至少 30 mm。它限制同时跨中线操作，无法验证所有动态碰撞、手持物体或单臂路径。不要据此推断真实设备安全性。
 
@@ -50,7 +60,7 @@ Step 和 Hold 都在每个原生动作步后使用 RoboDojo 的实际观测。�
 
 ## 验收与记录
 
-仓库包含自研控制代码、RoboDojo 适配器、Mac 录屏助手、自动化测试、验收摘要和选入 `demo/` 的视频。RoboDojo 源码与资产、Conda 环境、运行时副本、原始日志和完整录屏都留在本地。验收摘要中的 `results/` 和各回合录像路径对应实验机上的文件。
+仓库只收录 [demo/](demo/) 中的演示视频。其他视频、RoboDojo 源码与资产、Conda 环境、运行时副本和原始日志都留在本地。验收摘要中的 `results/` 和各回合录像路径对应实验机上的文件。
 
 每轮单独写入 `results/<run_id>/`。manifest 记录操作者声明和观测约定，sim_config 记录场景哈希和时间参数，events 记录交互，commands 记录执行区间、控制前后状态和耗时，observations 仅存测量值和图像哈希。summary 为当前状态，evaluation 核对计数、依赖版本、录像和原始 `_result.json`。缺少官方文件时无成绩。三路相机 MP4 和 [Mac 助手](MAC_QUICKSTART.md) 自动同步的主屏幕 MOV 都保存在 `test/general_pickup/<run_id>/`。开启助手后，每次在默认端口连接人工或 Skydive 控制页时，请先确认 Mac 显示 REC。脚本、人工与 Skydive 分开记录，现场声明另存 attestation。
 

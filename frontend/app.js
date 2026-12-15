@@ -33,8 +33,8 @@ async function decodeViews(images) {
 
 function gripHint(panel, item) {
   const hint = panel.find(".gripHint");
-  hint.textContent = pairing ? "Pair mode" : panel.empty ? "0% · Check grip" :
-    mode === "hold" ? "Click · Check depth first" : "Check depth in both views";
+  hint.textContent = pairing && mode === "hold" ? "Pair mode" : panel.empty ? "0% · Check grip" :
+    pairing ? "Check depth in both views" : "Click · Check depth first";
   hint.classList.toggle("caution", panel.empty || item?.cmd.value === "close");
 }
 
@@ -186,6 +186,20 @@ function choose(side, item) {
   update();
 }
 
+// Outside pairing, one click is the entire command. Only a pair can wait for Execute.
+function clickAction(event, side, item) {
+  if (event.detail > 1 || status !== "READY" || hold) return;
+  if (pairing) {
+    if (mode === "step" || item.cmd.action !== "gripper") choose(side, item);
+  } else if (mode === "step" || item.cmd.action === "gripper") {
+    send({...item.cmd, arm: side}, {[side]: item});
+  }
+}
+
+function ignoreKeyRepeat(event) {
+  if (event.repeat) event.preventDefault();
+}
+
 function configureDirection(b, side, group, index, sign) {
   const axis = controls[group][index];
   const move = group === "move";
@@ -203,18 +217,16 @@ function configureDirection(b, side, group, index, sign) {
   const vector = {axis, sign};
   const selection = {cmd: vector, source: b, label: label + " " + hint};
   b.onpointerdown = e => {
-    if (!pairing) beginHold(e, {action: "hold_start", arm: side, ...vector}, {[side]: selection});
+    if (mode === "hold" && !pairing) beginHold(e, {action: "hold_start", arm: side, ...vector}, {[side]: selection});
   };
   captureEvents(b);
-  b.onclick = () => {
-    if (mode === "hold") {
-      if (pairing) choose(side, selection);
-      return;
-    }
+  b.onkeydown = ignoreKeyRepeat;
+  b.onclick = e => {
+    if (mode === "hold") return clickAction(e, side, selection);
     const {mm, deg} = panels[side];
     const cmd = move ? {action: "move_relative", axis, delta_mm: mm * sign}
                      : {action: "rotate_relative", axis, delta_deg: deg * sign};
-    choose(side, {cmd, source: b, label: name + " " + direction + (move ? mm + " mm" : deg + "°")});
+    clickAction(e, side, {cmd, source: b, label: name + " " + direction + (move ? mm + " mm" : deg + "°")});
   };
 }
 
@@ -258,13 +270,8 @@ for (const side of arms) {
     const value = b.dataset.grip;
     const cmd = {action: "gripper", value};
     const selection = {cmd, source: b, label: title(value)};
-    b.onkeydown = e => { if (e.repeat && mode === "hold") e.preventDefault(); };
-    b.onclick = e => {
-      if (mode === "step") choose(side, selection);
-      else if (!pairing && !hold && status === "READY" && e.detail <= 1) {
-        send({...cmd, arm: side}, {[side]: selection});
-      }
-    };
+    b.onkeydown = ignoreKeyRepeat;
+    b.onclick = e => clickAction(e, side, selection);
   }
   const el = document.createElement("div");
   el.className = "readout " + side;
@@ -313,8 +320,9 @@ function update() {
     find(".clear").disabled = !ready || !pending[side];
     gripHint(panel, item);
     find(".selection span").textContent = hold || inFlight ? "Motion" :
-      mode === "step" ? "Pending" : pairing ? "Direction" : "Control";
-    find(".selection strong").textContent = item?.label || (mode === "hold" && !pairing ? "Hold to move" : "—");
+      !pairing ? "Control" : mode === "step" ? "Pending" : "Direction";
+    find(".selection strong").textContent = item?.label ||
+      (pairing ? "—" : mode === "step" ? "Click for one step" : "Hold to move");
     const showDelta = !item && !hold && !inFlight && panel.delta && (ready || paused);
     find(".selection strong").classList.toggle("measured", Boolean(showDelta));
     if (showDelta) {
@@ -327,27 +335,29 @@ function update() {
         b.hidden = panel.travel ? n < 50 : n >= 50;
       }
       // The active pointer target must never be disabled during a hold.
-      b.disabled = b !== hold?.source && (!ready || (pairing && Boolean(b.dataset.grip)));
+      b.disabled = b !== hold?.source && (!ready || (mode === "hold" && pairing && Boolean(b.dataset.grip)));
       const selected = b === panel.travelButton ? panel.travel : b.dataset.unit ? Number(b.dataset.value) === panel[b.dataset.unit] : b === item?.source;
       b.setAttribute("aria-pressed", selected);
     }
   }
 
-  byId("previewTitle").textContent = hold ? "Holding" : pairing ? "Paired motion" : mode === "step" ? "Selection" : "Motion";
+  byId("previewTitle").textContent = hold ? "Holding" : pairing ? "Paired motion" : "Motion";
   byId("preview").textContent = note || describe(selection) ||
-    (ready ? (mode === "step" ? "Choose one or two actions" :
-      pairing ? "Choose a direction for each arm" : "Hold a direction to move") :
+    (ready ? (pairing ? (mode === "step" ? "Choose one action per arm, then Execute" : "Choose a direction for each arm") :
+      mode === "step" ? "Click a direction to move one step" : "Hold a direction to move") :
     paused ? "Paused · trajectory cleared" : status === "ENDED" ? "Episode ended" :
     status === "BUSY" ? "Another controller is connected" : status === "OFFLINE" ? "Connection lost" :
     status === "ERROR" ? "Check the connection" : "Waiting for observation");
   byId("preview").classList.toggle("warn", Boolean(note));
-  byId("execute").disabled = !ready || mode !== "step" || !(pending.left || pending.right);
+  const pairReady = ready && pairing && pending.left && pending.right;
+  byId("execute").hidden = mode !== "step" || !pairing;
+  byId("execute").disabled = mode !== "step" || !pairReady;
   byId("repeat").disabled = !canRepeat();
   byId("repeatLabel").textContent = canRepeat() ? describe(repeat.selection, true) : "";
-  byId("pair").disabled = !ready || mode !== "hold";
+  byId("pair").disabled = !ready;
   byId("pair").setAttribute("aria-pressed", pairing);
   byId("holdTogether").disabled = hold?.source !== byId("holdTogether") &&
-    !(ready && pairing && pending.left && pending.right);
+    (mode !== "hold" || !pairReady);
   byId("resume").disabled = !paused;
   byId("stop").disabled = !active || paused;
   byId("giveUp").disabled = !active || !(ready || paused);
@@ -436,19 +446,21 @@ function send(cmd, selection = null, command_id = crypto.randomUUID()) {
   update();
 }
 
+byId("execute").onkeydown = ignoreKeyRepeat;
 byId("execute").onclick = () => {
-  if (status !== "READY" || mode !== "step") return;
+  if (status !== "READY" || mode !== "step" || !pairing) return;
   const {left, right} = pending;
   if (left && right) send({action: "dual", left: left.cmd, right: right.cmd}, pending);
-  else if (left || right) send({...(left || right).cmd, arm: left ? "left" : "right"}, pending);
 };
-byId("repeat").onkeydown = e => { if (e.repeat) e.preventDefault(); };
+byId("repeat").onkeydown = ignoreKeyRepeat;
 byId("repeat").onclick = e => {
   if (e.detail <= 1 && canRepeat()) send(repeat.cmd, repeat.selection);
 };
-byId("pair").onclick = () => {
-  if (mode !== "hold" || status !== "READY" || hold) return;
+byId("pair").onkeydown = ignoreKeyRepeat;
+byId("pair").onclick = e => {
+  if (e.detail > 1 || status !== "READY" || hold) return;
   pairing = !pairing;
+  repeat = null;
   pending = {};
   note = "";
   update();
@@ -493,8 +505,11 @@ async function display(msg) {
   applyStatus(msg.status);
   mode = next;
   document.body.dataset.controlMode = mode;
+  const pairLabel = mode === "step" ? "Pair actions" : "Pair directions";
+  byId("pairLabel").textContent = pairLabel;
+  byId("pair").setAttribute("aria-label", pairLabel);
   byId("controlMode").textContent = (msg.manual ? "Manual · " : "") +
-    (mode === "hold" ? "Hold to move · Release to stop" : "Step · Execute once");
+    (mode === "hold" ? "Hold to move · Release to stop" : "Step · Click once to move");
   const ticket = ++revision;
   status = wasLive ? "EXECUTING" : "OBSERVATION_SYNC";
   pending = {};

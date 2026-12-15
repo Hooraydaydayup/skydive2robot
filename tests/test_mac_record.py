@@ -27,7 +27,8 @@ class MacRecordingTest(unittest.TestCase):
                "scenario":"general_pickup", "run_id":ACTUAL_ID, "episode_id":ACTUAL_ID}
         for key in ("summary", "manifest"):
             (self.run_dir / (key+".json")).write_text(json.dumps(cfg))
-        self.env = {**os.environ, "HOME":str(self.root), "RID":ACTUAL_ID, "BASH_COMPAT":"3.2"}
+        self.env = {**os.environ, "HOME":str(self.root), "RID":ACTUAL_ID, "BASH_COMPAT":"3.2",
+                    "SKYDIVE_SSH":"", "SKYDIVE_REMOTE_ROOT":""}
         shutil.copyfile(SOURCE/"mac_capture.py", bins/"mac_capture.py")
         script = (SOURCE/"mac_record.sh").read_text()
         self.helper = bins/"mac_record.sh"
@@ -49,8 +50,10 @@ read -r finish || exit 3
 cp "$HOME/fixture.mov" "$6"
 """)
         fake("ssh", """
+echo "$*" >>"$HOME/ssh_calls"
 case "$*" in
   *'mac_capture.py watch')
+    if [[ -n "$WATCH_ONLY" ]]; then exit 1; fi
     echo IDLE
     echo "ACTIVE $RID"
     echo "ACTIVE $RID"
@@ -71,9 +74,35 @@ case "$*" in
 esac
 """)
 
-    def invoke(self, *args, **env):
-        return subprocess.run(["/bin/bash",self.helper,"ubuntu@192.168.1.100",*args],
+    def invoke(self, *args, host="operator@sim.local", **env):
+        address = [host] if host else []
+        return subprocess.run(["/bin/bash",self.helper,*address,*args],
                               env={**self.env,**env}, capture_output=True, text=True, timeout=18)
+
+    def test_default_and_custom_ssh_paths(self):
+        for host, directory, expected_host, expected_path in (
+            ("operator@sim.local", "", "operator@sim.local", '"$HOME"/project/skydive2robot'),
+            (None, "src/robots/", "dev@station.local", '"$HOME"/src/robots'),
+            (None, "/srv/team/lab-1", "dev@station.local", "/srv/team/lab-1"),
+        ):
+            with self.subTest(directory=directory):
+                proc=self.invoke("--tunnel", host=host, SKYDIVE_SSH="dev@station.local",
+                                 SKYDIVE_REMOTE_ROOT=directory, WATCH_ONLY="1")
+                self.assertIn("连接中断", proc.stderr, proc)
+                calls=(self.root/"ssh_calls").read_text().splitlines()
+                self.assertIn("127.0.0.1:18000:127.0.0.1:8000", calls[-3])
+                self.assertIn(f"{expected_host} /usr/bin/python3 -I -B -u "
+                              f"{expected_path}/scripts/mac_capture.py watch",calls[-2])
+
+    def test_invalid_destination_fails_before_capture(self):
+        for host, directory in ((None,""),("-remote",""),("user@example.local;echo",""),
+                                ("user@sim","../src"),("user@sim","/home/dev/../src"),
+                                ("user@sim","xx;echo"),("user@sim","$HOME/project")):
+            with self.subTest(host=host, directory=directory):
+                proc=self.invoke("--tunnel", host=host, SKYDIVE_REMOTE_ROOT=directory)
+                self.assertNotEqual(proc.returncode,0,proc)
+                self.assertFalse((self.root/"captures").exists())
+                self.assertFalse((self.root/"ssh_calls").exists())
 
     def test_no_permission_no_capture(self):
         proc=self.invoke(PERMISSION="false")

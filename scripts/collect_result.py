@@ -19,7 +19,7 @@ CAMERAS = ("cam_head", "cam_left_wrist", "cam_right_wrist")
 
 
 def commits():
-    source = Path(os.environ.get("ROBODOJO_SOURCE", "/home/ubuntu/benchmark/RoboDojo"))
+    source = Path(os.environ.get("ROBODOJO_SOURCE") or Path.home() / "benchmark/RoboDojo").resolve()
     paths = {"RoboDojo": source, "XPolicyLab": source / "XPolicyLab",
              "IsaacLab": source / "third_party/IsaacLab", "cuRobo": source / "third_party/curobo",
              "Assets": (source / "Assets").resolve().parent}

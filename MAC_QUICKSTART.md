@@ -1,26 +1,33 @@
 # Mac 上用 Skydive 操作 RoboDojo
 
-## 自动录屏与连接
+## 在 Ubuntu 准备仿真
 
-Ubuntu 在 `/home/ubuntu/project/skydive2robot` 执行 `bash scripts/robodojo.sh --mac-pair`。若已有回合，沿用现有服务。单回合命令见 [control.md](control.md)。助手会为 Mac 上的 Skydive 和人工 RoboDojo 回合录制主屏幕、鼠标和点击，不录音。脚本验收和 MOCK 不触发录屏。请先收起无关窗口和通知，把控制页放在主屏幕上。
+按 [README](README.md) 配好 RoboDojo。在 Ubuntu 的项目根目录执行 `bash scripts/robodojo.sh --mac-pair`。若已有回合，沿用现有服务。单回合命令见 [control.md](control.md)。Mac 需要能通过 SSH 登录 Ubuntu。可在 Ubuntu 运行 `bash scripts/doctor.sh` 查看地址及转发示例，运行 `pwd` 查看远端项目路径。
 
-第一次使用或更新助手时，在 Mac 终端从 Ubuntu 复制脚本。下方示例使用 Wi-Fi，走有线连接时将地址换成 `192.168.51.201`。
+## 在 Mac 设置连接
 
-```bash
-scp ubuntu@192.168.1.100:/home/ubuntu/project/skydive2robot/scripts/mac_record.sh ~/skydive-record.sh
-```
-
-**已有 SSH 隧道**时，保留原终端，在 Mac 新终端执行以下命令。
+在 Mac 终端把 `user@host` 换成 Ubuntu 登录名和主机名或 IPv4 地址。默认假设项目位于 Ubuntu 登录用户的 `~/project/skydive2robot`。若目录不同，将下面第二行换成实际绝对路径或相对 Ubuntu 家目录的路径。路径只支持英文字母、数字、点、下划线、连字符和斜线。每次新开终端需重新设置变量。
 
 ```bash
-/bin/bash ~/skydive-record.sh ubuntu@192.168.1.100
+export SKYDIVE_SSH='user@host'
+export SKYDIVE_REMOTE_ROOT='project/skydive2robot'
 ```
 
-**以后新开会话**时，一条命令同时建立 SSH 隧道并启动自动录屏助手。
+首次使用或更新时，从 Ubuntu 复制助手。它会为 Skydive 和人工 RoboDojo 回合录制 Mac 主屏幕、鼠标和点击，不录音。脚本验收和 MOCK 不触发录屏。请先收起无关窗口和通知，把控制页放在主屏幕上。
 
 ```bash
-/bin/bash ~/skydive-record.sh ubuntu@192.168.1.100 --tunnel
+scp "${SKYDIVE_SSH}:${SKYDIVE_REMOTE_ROOT}/scripts/mac_record.sh" ~/skydive-record.sh
 ```
+
+若没有现成隧道，执行以下命令同时建立转发并启动录屏助手。
+
+```bash
+/bin/bash ~/skydive-record.sh --tunnel
+```
+
+若已有 `127.0.0.1:18000` 到 Ubuntu 的 `127.0.0.1:8000` 转发，保留原终端，在另一个终端设置前述变量并运行 `/bin/bash ~/skydive-record.sh`。也可以直接传入登录地址，例如 `/bin/bash ~/skydive-record.sh user@host --tunnel`，该地址优先于 `SKYDIVE_SSH`。
+
+仅需访问网页时可单独运行 `ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:18000:127.0.0.1:8000 "$SKYDIVE_SSH"`。只建立隧道不会录屏。
 
 首次登录核对主机指纹，下载和连接可能各需输入一次密码。按照 [Apple 说明](https://support.apple.com/zh-cn/guide/mac-help/mchld6aa7d23/mac)，在「系统设置 → 隐私与安全性 → 屏幕与系统音频录制」允许终端录屏。若系统要求，重启终端后重新运行。Skydive 的屏幕录制和辅助功能权限需独立授权。不要把密码发给 Skydive。地址变化时在 Ubuntu 执行 `bash scripts/doctor.sh`。不要将服务发布到公网。
 
@@ -30,12 +37,12 @@ ENDED、控制页断开、回合更换或连接丢失时停止录制。只要助
 
 ## 查看视频
 
-每段录像先存到 Mac 的 `~/Skydive/test/general_pickup/<run_id>/mac_screen_*.mov`，结束后通过 SSH 自动同步到 Ubuntu 的 `/home/ubuntu/project/skydive2robot/test/general_pickup/<run_id>/`，与三路相机 MP4 放在一起。系统录屏使用真实经过时间，保留思考和等待。相机 MP4 使用仿真时间，两种录像的时长通常不同。
+每段录像先存到 Mac 的 `~/Skydive/test/general_pickup/<run_id>/mac_screen_*.mov`，结束后通过 SSH 自动同步到 Ubuntu 项目内的 `test/general_pickup/<run_id>/`，与三路相机 MP4 放在一起。系统录屏使用真实经过时间，保留思考和等待。相机 MP4 使用仿真时间，两种录像的时长通常不同。
 
 终端的 **REC** 代表录屏进程已启动，**SAVED** 代表 Ubuntu 已核对字节数、SHA-256、静音视频轨道与首段解码。Ubuntu 在 `results/<run_id>/mac_recorder.json` 中记录最新进程消息，在同一目录的 `mac_screen.json` 中列出已通过校验的文件。若同步失败，Mac 本地原片仍会保留。恢复网络后，在 Mac 执行以下命令重传未收到确认的录像。
 
 ```bash
-/bin/bash ~/skydive-record.sh ubuntu@192.168.1.100 --retry
+/bin/bash ~/skydive-record.sh --retry
 ```
 
 ## 三个独立回合

@@ -7,16 +7,30 @@ export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 
 fail() { printf '%s\n' "$*" >&2; exit 1; }
 [[ $(uname -s) == Darwin ]] || fail '请在 Mac 的终端运行。'
-host=${1:-ubuntu@192.168.1.100}
-option=${2:-}
-[[ $host =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]*@[A-Za-z0-9][A-Za-z0-9.-]*$ ]] || fail '需要 SSH 地址，如 ubuntu@192.168.1.100'
+usage='用法  /bin/bash ~/skydive-record.sh [user@host] [--tunnel|--retry]'
+host=${SKYDIVE_SSH:-}
+if [[ $# -gt 0 && ${1:-} != --* ]]; then
+  host=$1
+  shift
+fi
+[[ $# -le 1 ]] || fail "$usage"
+option=${1:-}
+[[ $host =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]*@[A-Za-z0-9][A-Za-z0-9.-]*$ ]] ||
+  fail '请指定 SSH 登录地址 user@host，或在 Mac 终端设置 SKYDIVE_SSH。'
 case "$option" in
   ''|--tunnel|--retry) ;;
-  *) fail '用法  /bin/bash ~/skydive-record.sh ubuntu@192.168.1.100 [--tunnel|--retry]' ;;
+  *) fail "$usage" ;;
 esac
 base="$HOME/Skydive/test/general_pickup"
 url=http://127.0.0.1:18000/health
-program='/usr/bin/python3 -I -B -u /home/ubuntu/project/skydive2robot/scripts/mac_capture.py'
+# Validate before constructing the SSH command. HOME must expand on Ubuntu, not on Mac.
+remote_root=${SKYDIVE_REMOTE_ROOT:-project/skydive2robot}
+remote_root=${remote_root%/}
+[[ $remote_root =~ ^/?[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$ &&
+   /$remote_root/ != */../* && /$remote_root/ != */./* ]] ||
+  fail 'SKYDIVE_REMOTE_ROOT 应为 Ubuntu 项目目录，路径只支持字母、数字、点、下划线、连字符和斜线。'
+if [[ $remote_root != /* ]]; then remote_root='"$HOME"/'$remote_root; fi
+program="/usr/bin/python3 -I -B -u $remote_root/scripts/mac_capture.py"
 mkdir -p "$base" || exit 1
 work=$(mktemp -d /tmp/skydive-rec.XXXXXXXX) || exit 1
 socket="$work/ssh"

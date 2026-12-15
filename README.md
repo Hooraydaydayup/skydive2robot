@@ -1,32 +1,54 @@
-# skydive2robot · ARX X5 仿真控制台
+# ![skydive2robot · 双臂机器人浏览器控制台宣传插画](demo/skydive2robot.png)
 
-Ubuntu 运行 RoboDojo 的 `general_pickup`，Mac 上的 Skydive 透过 SSH 转发操作网页。支持真实物理仿真与独立 MOCK 测试。没有连接实体机器人，也不需要模型 API。项目路径为 `/home/ubuntu/project/skydive2robot`。
+**Skydive 通过浏览器操控仿真中的 ARX X5 双臂。** Ubuntu 运行 RoboDojo 的 `general_pickup`，Mac 通过 SSH 连接控制台。人和 Skydive 通过三路相机观察桌面，操作同一组按钮，既能单击微调，也能长按连续移动。项目仅用于仿真，无需连接实体机器人或配置模型 API 密钥。
 
-- [启动、停止和回归命令](control.md)
-- [Mac 联调](MAC_QUICKSTART.md) · [单击移动提示词](SKYDIVE_PROMPT_STEP.txt) · [长按移动提示词](SKYDIVE_PROMPT_HOLD.txt)
-- [演示视频](demo/) · [Mac 录屏脚本](scripts/mac_record.sh) · [Ubuntu 录像接收与校验](scripts/mac_capture.py)
-- [验收记录与证据索引](test/general_pickup/acceptance.json)
+[快速开始](#快速开始) · [RoboDojo 环境](control.md#准备仿真环境) · [Mac 连接与录屏](MAC_QUICKSTART.md) · [单击提示词](SKYDIVE_PROMPT_STEP.txt) · [长按提示词](SKYDIVE_PROMPT_HOLD.txt) · [验收记录](test/general_pickup/acceptance.json)
 
-## 第一次运行
+## 从网页看一次操作
 
-在装有 Git、uv 和 Python 3.11 的 Ubuntu 上，可以先运行独立的 MOCK 控制台。
+[![RoboDojo 实际控制页，右臂 Z− 按钮按下，中央显示头部、左腕和右腕相机](demo/hold-control.png)](demo/fde08fd15042002084321fff6d429459.mp4)
+
+**演示第 30 秒**，鼠标正按住右侧面板上的 **Z−**，右臂随之下降。中间上方的头部相机显示整张桌面，下方两路腕部相机帮助判断夹爪与目标的相对位置。截图仅裁去浏览器顶部。这组视频展示控制过程，未完成本轮抓取。
+
+[观看控制台录屏](demo/fde08fd15042002084321fff6d429459.mp4) · [头部相机](demo/episode_0000000_cam_head_fail.mp4) · [右腕相机](demo/episode_0000000_cam_right_wrist_fail.mp4)
+
+## 快速开始
+
+### 1. 在 Ubuntu 验证网页
+
+准备 Git、[uv](https://docs.astral.sh/uv/) 和浏览器。安装脚本用 Python 3.11 创建独立环境。先运行 MOCK，单机即可验证按钮和指令顺序，无需 GPU、RoboDojo 或 Mac。
 
 ```bash
+mkdir -p "$HOME/project" && cd "$HOME/project"
 git clone https://github.com/Hooraydaydayup/skydive2robot.git
 cd skydive2robot
 bash scripts/setup.sh
-bash scripts/start.sh --operator human --scenario pickup --control-mode hold
+bash scripts/start.sh --operator human --scenario sequence --control-mode step
 ```
 
-在 Ubuntu 浏览器打开 [控制台](http://127.0.0.1:8000/)。按住方向按钮驱动机械臂，松开后等 READY，单击 Open 或 Close 控制夹爪。结束时运行 `bash scripts/stop.sh` 释放端口。
+在 Ubuntu 打开[本地控制台](http://127.0.0.1:8000/)。先在左臂选 **20 mm** 并单击 **X+**，再在右臂选 **15°** 并单击 **Yaw+**。接着单击左臂 **Close**，最后在右臂选 **10 mm** 并单击 **Z−**。每次操作前等页面显示 **READY**。第四步结束后运行以下命令，结果中的 `reason` 应为 `sequence_pass`。
 
-使用 RoboDojo 时，先按下面的运行环境说明准备外部依赖，再执行 `bash scripts/robodojo.sh --operator skydive --control-mode hold`。Mac 端按[联调说明](MAC_QUICKSTART.md)建立 SSH 隧道并授权录屏。脚本和示例使用当前部署的目录、账号和局域网地址，换机器时请核对 `scripts/simulate.sh` 中的 Conda 路径和 `scripts/mac_record.sh` 中的远端路径。
+```bash
+bash scripts/result.sh --latest
+bash scripts/stop.sh
+```
 
-## 运行环境
+想试长按，可运行 `bash scripts/start.sh --operator human --scenario pickup --control-mode hold`，刷新同一页面。按住网页上的方向按钮移动，松手停止，单击 **Open** 或 **Close** 控制夹爪。试用后运行 `bash scripts/stop.sh` 释放端口。
 
-网页使用项目 `.venv` 中的 Python 3.11。若需重建，安装 uv 后运行 `bash scripts/setup.sh`。仿真复用本机 `/home/ubuntu/miniconda3/envs/RoboDojo`、`RoboDojoDemo` 和 `/home/ubuntu/benchmark/RoboDojo`。启动器用 rsync 在 `runtime/RoboDojo` 准备隔离副本，引用已有 Assets、第三方依赖和本项目适配器。RoboDojoDemo 仅处理评测连接与重置，实际操作来自网页。保持官方物理、动作计数、判分与终止条件。
+### 2. 在 RoboDojo 运行抓取任务
 
-首个场景使用 seed 0、layout 0、单环境单回合、非批处理、关节接口。网页数据仅含任务、三路 RGB、机器人自身状态、会话控制与操作历史。实测手指关节开度是额外本体观测，已在配置和记录中标明。数值为按手指关节行程归一化的开度，夹持时可能大于 0。官方分数、步数、目标真值与标定不发到页面。
+先按[仿真环境说明](control.md#准备仿真环境)安装官方代码、子模块、资产和两个 Conda 环境。默认从 `$HOME/benchmark/RoboDojo` 读取资源，其他位置可设置 `ROBODOJO_SOURCE`。在项目根目录运行以下命令，先用人工模式检查画面。
+
+```bash
+bash scripts/prepare_real.sh
+bash scripts/robodojo.sh --operator human --control-mode step
+```
+
+等终端显示 **READY** 后打开[本地控制台](http://127.0.0.1:8000/)，确认顶部是 **RoboDojo**。单击一个方向，检查中间画面和状态是否更新。点 **Give up** 并确认 **End episode** 可结束这轮检查。其他启动、停止和测试命令见 [control.md](control.md)。
+
+### 3. 接入 Mac 上的 Skydive
+
+在 Ubuntu 选择下表中的一个模式启动新回合。在 Mac 按[联调指南](MAC_QUICKSTART.md)设置 `SKYDIVE_SSH`、建立隧道并启动录屏助手，打开 [Mac 控制台](http://127.0.0.1:18000/)。确认 **REC** 和回合模式后，将对应提示词全文交给 Skydive。助手录制整个主屏幕，请先收起无关窗口与通知。
 
 ## 两种控制模式与 Skydive 提示词
 
@@ -42,6 +64,9 @@ bash scripts/start.sh --operator human --scenario pickup --control-mode hold
 
 两臂一起动时，先在同一状态规划两条独立路径，逐步合并为一次官方 `take_action`。短路径结束后保持其最后目标。任一侧规划失败或间距检查失败，整条配对指令都不走。
 
+<details>
+<summary>控制参数、双臂路径限制与无进展退出</summary>
+
 双臂路径用 X5 各连杆的包围盒检查世界 X 中线，考虑腕部相机和手指行程。以单关节间隔最多 0.005 rad 采样，要求两侧几何各距中线至少 30 mm。它限制同时跨中线操作，无法验证所有动态碰撞、手持物体或单臂路径。不要据此推断真实设备安全性。
 
 Step 默认 5 mm，每侧可直接选 1、5、10、20 mm。Travel 临时显示 50 和 100 mm。超过 10 mm 的平移只生效一次，之后回到 5 mm，不能 Repeat。Last Δ 为上一次操作的实测抓取中心位移。° from down 由现有姿态计算，水平为 90°，向下为 0°。开度显示 0% 时提示复核是否夹空，页面不会判定接触或强制禁止闭合。
@@ -52,6 +77,14 @@ Step 默认 5 mm，每侧可直接选 1、5、10、20 mm。Travel 临时显示 5
 
 默认连续 16 次运动尝试未进入新的量化本体状态即退出，包括重复开合、往返及规划失败。Hold 按内部规划段统计。只看双臂位置、姿态、开度，不能识别所有无效探索。等待与网络重试不消耗仿真动作，不以空动作凑步数。
 
+</details>
+
+## 仿真与观测
+
+启动器在 `runtime/RoboDojo` 准备隔离副本，链接本地资产、第三方依赖和本项目适配器。RoboDojoDemo 处理评测连接与重置，动作来自网页。仿真沿用官方物理、动作计数、判分与终止条件。
+
+首个场景使用 seed 0、layout 0、单环境单回合、非批处理、关节接口。网页数据仅含任务、三路 RGB、机器人自身状态、会话控制与操作历史。实测手指关节开度是额外本体观测，已在配置和记录中标明。数值为按手指关节行程归一化的开度，夹持时可能大于 0。官方分数、步数、目标真值与标定不发到页面。
+
 ## 运动中看画面
 
 Step 和 Hold 都在每个原生动作步后使用 RoboDojo 的实际观测。三路相机和本体读数一起刷新。网页显示 LIVE 和近期显示帧率，动作结束才更新 OBS 和 Last Δ 并允许下一次操作。网络较慢时只保留最新一组待发预览。松手或 Stop 后丢弃待显示的预览，用最终观测校准。只有一个原生步的动作只会看到最终画面。等待输入时仿真不推进，画面保持静止。
@@ -60,7 +93,7 @@ Step 和 Hold 都在每个原生动作步后使用 RoboDojo 的实际观测。�
 
 ## 验收与记录
 
-仓库只收录 [demo/](demo/) 中的演示视频。其他视频、RoboDojo 源码与资产、Conda 环境、运行时副本和原始日志都留在本地。验收摘要中的 `results/` 和各回合录像路径对应实验机上的文件。
+仓库只收录 [demo/](demo/) 中的演示视频。可查看[验收摘要](test/general_pickup/acceptance.json)、[Mac 录屏脚本](scripts/mac_record.sh)和 [Ubuntu 录像接收与校验脚本](scripts/mac_capture.py)。其他视频、RoboDojo 源码与资产、Conda 环境、运行时副本和原始日志都留在本地。验收摘要中的 `results/` 和各回合录像路径对应实验机上的文件。
 
 每轮单独写入 `results/<run_id>/`。manifest 记录操作者声明和观测约定，sim_config 记录场景哈希和时间参数，events 记录交互，commands 记录执行区间、控制前后状态和耗时，observations 仅存测量值和图像哈希。summary 为当前状态，evaluation 核对计数、依赖版本、录像和原始 `_result.json`。缺少官方文件时无成绩。三路相机 MP4 和 [Mac 助手](MAC_QUICKSTART.md) 自动同步的主屏幕 MOV 都保存在 `test/general_pickup/<run_id>/`。开启助手后，每次在默认端口连接人工或 Skydive 控制页时，请先确认 Mac 显示 REC。脚本、人工与 Skydive 分开记录，现场声明另存 attestation。
 
